@@ -1,19 +1,92 @@
-
 use crate::transaction::{Transaction, TransactionType};
 
 pub fn calculate_balance(transactions: &[Transaction]) -> f64 {
-    let mut balance = 0.0;
+    calculate_income(transactions) - calculate_expenses(transactions)
+}
+
+pub fn calculate_income(transactions: &[Transaction]) -> f64 {
+    let mut total = 0.0;
 
     for transaction in transactions {
-        match transaction.transaction_type {
-            TransactionType::Income => {
-                balance += transaction.amount;
-            }
-            TransactionType::Expense => {
-                balance -= transaction.amount;
-            }
+        if transaction.transaction_type == TransactionType::Income {
+            total += transaction.amount;
         }
     }
 
-    balance
+    total
+}
+
+pub fn calculate_expenses(transactions: &[Transaction]) -> f64 {
+    let mut total = 0.0;
+
+    for transaction in transactions {
+        if transaction.transaction_type == TransactionType::Expense {
+            total += transaction.amount;
+        }
+    }
+
+    total
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::transaction::Transaction;
+
+    fn sample_transactions() -> Vec<Transaction> {
+        vec![
+            Transaction::new(
+                "Paycheck".to_string(),
+                2000.0,
+                "Salary".to_string(),
+                TransactionType::Income,
+            )
+            .unwrap(),
+            Transaction::new(
+                "Freelance".to_string(),
+                300.0,
+                "Other Income".to_string(),
+                TransactionType::Income,
+            )
+            .unwrap(),
+            Transaction::new(
+                "Groceries".to_string(),
+                75.0,
+                "Food".to_string(),
+                TransactionType::Expense,
+            )
+            .unwrap(),
+            Transaction::new(
+                "Gas".to_string(),
+                45.0,
+                "Transportation".to_string(),
+                TransactionType::Expense,
+            )
+            .unwrap(),
+        ]
+    }
+
+    #[test]
+    fn test_calculate_income() {
+        let transactions = sample_transactions();
+        assert_eq!(calculate_income(&transactions), 2300.0);
+    }
+
+    #[test]
+    fn test_calculate_expenses() {
+        let transactions = sample_transactions();
+        assert_eq!(calculate_expenses(&transactions), 120.0);
+    }
+
+    #[test]
+    fn test_calculate_balance() {
+        let transactions = sample_transactions();
+        assert_eq!(calculate_balance(&transactions), 2180.0);
+    }
+
+    #[test]
+    fn test_empty_transactions() {
+        let transactions: Vec<Transaction> = vec![];
+        assert_eq!(calculate_balance(&transactions), 0.0);
+    }
 }
