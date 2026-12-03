@@ -1,4 +1,5 @@
 use crate::transaction::{Transaction, TransactionType};
+use std::collections::HashMap;
 
 pub fn calculate_balance(transactions: &[Transaction]) -> f64 {
     calculate_income(transactions) - calculate_expenses(transactions)
@@ -26,6 +27,23 @@ pub fn calculate_expenses(transactions: &[Transaction]) -> f64 {
     }
 
     total
+}
+
+pub fn expenses_by_category(
+    transactions: &[Transaction],
+) -> HashMap<String, f64> {
+    let mut totals = HashMap::new();
+
+    for transaction in transactions {
+        if transaction.transaction_type == TransactionType::Expense {
+            let category = transaction.category.clone();
+
+            let total = totals.entry(category).or_insert(0.0);
+            *total += transaction.amount;
+        }
+    }
+
+    totals
 }
 
 #[cfg(test)]
@@ -88,5 +106,14 @@ mod tests {
     fn test_empty_transactions() {
         let transactions: Vec<Transaction> = vec![];
         assert_eq!(calculate_balance(&transactions), 0.0);
+    }
+    #[test]
+    fn test_expenses_by_category() {
+        let transactions = sample_transactions();
+        let totals = expenses_by_category(&transactions);
+
+        assert_eq!(totals.get("Food"), Some(&75.0));
+        assert_eq!(totals.get("Transportation"), Some(&45.0));
+        assert_eq!(totals.len(), 2);
     }
 }

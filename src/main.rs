@@ -1,7 +1,7 @@
 mod summary;
 mod transaction;
 
-use summary::{calculate_balance, calculate_expenses, calculate_income};
+use summary::{calculate_balance, calculate_expenses, calculate_income, expenses_by_category};
 use transaction::{Transaction, TransactionType};
 
 fn main() {
@@ -39,6 +39,7 @@ fn main() {
     let balance = calculate_balance(&transactions);
     let income = calculate_income(&transactions);
     let expenses = calculate_expenses(&transactions);
+    let category_totals = expenses_by_category(&transactions);
 
     println!("Welcome to PocketLedger!");
     println!("------------------------");
@@ -46,4 +47,9 @@ fn main() {
     println!("Total income: ${:.2}", income);
     println!("Total expenses: ${:.2}", expenses);
     println!("Current balance: ${:.2}", balance);
+    println!("\nSpending by category:");
+
+    for (category, amount) in &category_totals {
+        println!("{}: ${:.2}", category, amount);
+    }
 }
