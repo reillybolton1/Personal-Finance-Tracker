@@ -1,6 +1,8 @@
+mod storage;
 mod summary;
 mod transaction;
 
+use storage::{load_transactions, save_transactions};
 use summary::{calculate_balance, calculate_expenses, calculate_income, expenses_by_category};
 use transaction::{Transaction, TransactionType};
 
@@ -51,5 +53,22 @@ fn main() {
 
     for (category, amount) in &category_totals {
         println!("{}: ${:.2}", category, amount);
+    }
+
+    let filename = "transactions.csv";
+
+    match save_transactions(&transactions, filename) {
+        Ok(()) => println!("\nTransactions saved successfully!"),
+        Err(error) => println!("Error saving transactions: {}", error),
+    }
+
+    match load_transactions(filename) {
+        Ok(loaded_transactions) => {
+            println!(
+                "Transactions loaded successfully: {}",
+                loaded_transactions.len()
+            );
+        }
+        Err(error) => println!("Error loading transactions: {}", error),
     }
 }
