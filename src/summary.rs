@@ -29,9 +29,7 @@ pub fn calculate_expenses(transactions: &[Transaction]) -> f64 {
     total
 }
 
-pub fn expenses_by_category(
-    transactions: &[Transaction],
-) -> HashMap<String, f64> {
+pub fn expenses_by_category(transactions: &[Transaction]) -> HashMap<String, f64> {
     let mut totals = HashMap::new();
 
     for transaction in transactions {
