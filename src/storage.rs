@@ -55,3 +55,49 @@ pub fn load_transactions(filename: &str) -> Result<Vec<Transaction>, Box<dyn Err
 
     Ok(transactions)
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn test_save_and_load_transactions() {
+        let filename = "test_transactions.csv";
+
+        let transactions = vec![
+            Transaction::new(
+                "Paycheck".to_string(),
+                2000.0,
+                "Salary".to_string(),
+                TransactionType::Income,
+            )
+            .unwrap(),
+            Transaction::new(
+                "Groceries".to_string(),
+                75.0,
+                "Food".to_string(),
+                TransactionType::Expense,
+            )
+            .unwrap(),
+        ];
+
+        save_transactions(&transactions, filename).unwrap();
+
+        let loaded = load_transactions(filename).unwrap();
+
+        assert_eq!(loaded.len(), 2);
+        assert_eq!(loaded[0].description, "Paycheck");
+        assert_eq!(loaded[0].amount, 2000.0);
+        assert_eq!(loaded[1].description, "Groceries");
+        assert_eq!(loaded[1].amount, 75.0);
+
+        fs::remove_file(filename).unwrap();
+    }
+
+    #[test]
+    fn test_load_missing_file() {
+        let result = load_transactions("file_that_does_not_exist.csv");
+
+        assert!(result.is_err());
+    }
+}
