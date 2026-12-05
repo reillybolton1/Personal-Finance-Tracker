@@ -1,12 +1,12 @@
-//Creates 2 types of transactions, Income or Expense. //
-// Limits choices to these 2 options.//
+///Creates 2 types of transactions, Income or Expense.
+/// Limits choices to these 2 options.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TransactionType {
     Income,
     Expense,
 }
-//Creates the structure for a transaction. //
-// Includes description, amount, category, and transaction type.//
+///Creates the structure for a transaction.
+/// Includes description, amount, category, and transaction type.
 #[derive(Debug, Clone)]
 pub struct Transaction {
     pub description: String,
@@ -14,7 +14,8 @@ pub struct Transaction {
     pub category: String,
     pub transaction_type: TransactionType,
 }
-//Function that creates the transaction. Checks that info is valid before entering.//
+///Function that creates the transaction.
+///Checks that info is valid before entering.
 impl Transaction {
     pub fn new(
         description: String,
@@ -46,7 +47,7 @@ impl Transaction {
         })
     }
 }
-
+// This module is only compiled when running `cargo test`.
 #[cfg(test)]
 mod tests {
     use super::*;

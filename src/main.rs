@@ -1,3 +1,10 @@
+//! This file contains the program's entry point and the interactive menu.
+//! The heavy lifting is split across three modules:
+//! - `storage`:     reading and writing transactions to a CSV file
+//! - `summary`:     calculating balances, totals, and category breakdowns
+//! - `transaction`: the `Transaction` struct and `TransactionType` enum
+
+// Declare the other files in the project as modules so we can use them here.
 mod storage;
 mod summary;
 mod transaction;
@@ -11,6 +18,8 @@ use transaction::{Transaction, TransactionType};
 fn main() {
     let filename = "transactions.csv";
 
+    // Try to load saved transactions when the program starts.
+    // If the file is missing or unreadable, start with an empty list instead.
     let mut transactions: Vec<Transaction> = match load_transactions(filename) {
         Ok(loaded_transactions) => {
             println!("Previous transactions loaded successfully!");
@@ -23,7 +32,7 @@ fn main() {
     };
 
     println!("Welcome to PocketLedger!");
-
+    // Main menu loop: keeps running until the user chooses to exit.
     loop {
         println!("\n------------------------");
         println!("What would you like to do?");
@@ -37,6 +46,7 @@ fn main() {
 
         let choice = get_input("Enter your choice: ");
 
+        // Run the action that matches the user's menu choice.
         match choice.as_str() {
             "1" => add_transaction(&mut transactions),
             "2" => view_transactions(&transactions),
@@ -61,7 +71,8 @@ fn main() {
         }
     }
 }
-
+/// Prints a prompt, reads one line from the user, and returns it
+/// with leading and trailing whitespace removed.
 fn get_input(prompt: &str) -> String {
     print!("{}", prompt);
     io::stdout().flush().unwrap();
@@ -71,7 +82,8 @@ fn get_input(prompt: &str) -> String {
 
     input.trim().to_string()
 }
-
+/// Asks the user for the details of a new transaction, validates them,
+/// adds the transaction to the list, and saves the list to disk.
 fn add_transaction(transactions: &mut Vec<Transaction>) {
     println!("\nAdd a Transaction");
 
@@ -99,7 +111,8 @@ fn add_transaction(transactions: &mut Vec<Transaction>) {
             return;
         }
     };
-
+    /// `Transaction::new` can fail (for example, if it rejects an invalid
+    /// amount), so we handle both the success and error cases.
     match Transaction::new(description, amount, category, transaction_type) {
         Ok(transaction) => {
             transactions.push(transaction);
@@ -112,7 +125,8 @@ fn add_transaction(transactions: &mut Vec<Transaction>) {
         Err(error) => println!("Could not add transaction: {}", error),
     }
 }
-
+/// Prints every transaction as a numbered list.
+/// Takes a slice since it only needs to read the data.
 fn view_transactions(transactions: &[Transaction]) {
     println!("\nAll Transactions");
     println!("------------------------");
@@ -138,7 +152,8 @@ fn view_transactions(transactions: &[Transaction]) {
         );
     }
 }
-
+/// Displays totals for income, expenses, and balance,
+/// plus a breakdown of spending by category.
 fn view_summary(transactions: &[Transaction]) {
     let balance = calculate_balance(transactions);
     let income = calculate_income(transactions);
@@ -162,6 +177,8 @@ fn view_summary(transactions: &[Transaction]) {
         }
     }
 }
+/// Shows the list of transactions, asks which one to remove,
+/// deletes it, and saves the updated list.
 fn delete_transaction(transactions: &mut Vec<Transaction>) {
     if transactions.is_empty() {
         println!("There are no transactions to delete.");
@@ -181,7 +198,7 @@ fn delete_transaction(transactions: &mut Vec<Transaction>) {
     };
 
     let removed = transactions.remove(index);
-
+    // Save immediately so the deletion persists.
     match save_transactions(transactions, "transactions.csv") {
         Ok(()) => println!("Deleted '{}' and saved your changes.", removed.description),
         Err(error) => println!("Transaction deleted, but saving failed: {}", error),

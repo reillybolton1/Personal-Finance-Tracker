@@ -1,10 +1,16 @@
+//! Calculations for the financial summary: total income, total expenses,
+//! overall balance, and spending broken down by category.
+//!
+//! These functions only read the transaction list; they never modify it.
+
 use crate::transaction::{Transaction, TransactionType};
 use std::collections::HashMap;
-
+/// Returns the current balance: total income minus total expenses.
+/// A negative result means more has been spent than earned.
 pub fn calculate_balance(transactions: &[Transaction]) -> f64 {
     calculate_income(transactions) - calculate_expenses(transactions)
 }
-
+/// Adds up the amounts of all income transactions.
 pub fn calculate_income(transactions: &[Transaction]) -> f64 {
     let mut total = 0.0;
 
@@ -16,7 +22,7 @@ pub fn calculate_income(transactions: &[Transaction]) -> f64 {
 
     total
 }
-
+/// Adds up the amounts of all expense transactions.
 pub fn calculate_expenses(transactions: &[Transaction]) -> f64 {
     let mut total = 0.0;
 
@@ -28,7 +34,9 @@ pub fn calculate_expenses(transactions: &[Transaction]) -> f64 {
 
     total
 }
-
+/// Returns the total spent in each category, e.g. {"Food": 75.0, "Gas": 45.0}.
+/// Income transactions are ignored. Note that a HashMap has no guaranteed
+/// order, so categories may print in a different order each run.
 pub fn expenses_by_category(transactions: &[Transaction]) -> HashMap<String, f64> {
     let mut totals = HashMap::new();
 
@@ -43,7 +51,7 @@ pub fn expenses_by_category(transactions: &[Transaction]) -> HashMap<String, f64
 
     totals
 }
-
+// This module is only compiled when running `cargo test`.
 #[cfg(test)]
 mod tests {
     use super::*;
